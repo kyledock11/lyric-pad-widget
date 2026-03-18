@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lyric Pad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #191919;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2a2725; border-radius: 2px; }
+
+    .widget {
+      width: 100%;
+      background: #191919;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    /* Header */
+    .header-label {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.7rem;
+      color: #a09a92;
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      margin-bottom: 0.85rem;
+    }
+
+    /* Input area */
+    .input-area {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .field-input {
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.82rem;
+      color: #e8e4df;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 0.4rem 0.65rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field-input::placeholder {
+      color: #5a5650;
+    }
+
+    .field-input:focus {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .lyrics-input {
+      resize: none;
+      line-height: 1.65;
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.82rem;
+    }
+
+    .bottom-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .tag-input {
+      width: 100px;
+      flex-shrink: 0;
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.78rem;
+      color: #e8e4df;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 0.4rem 0.6rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .tag-input::placeholder {
+      color: #5a5650;
+    }
+
+    .tag-input:focus {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .save-btn {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #c0a87a;
+      background: rgba(192, 168, 122, 0.1);
+      border: 1px solid rgba(192, 168, 122, 0.18);
+      border-radius: 6px;
+      padding: 0.4rem 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .save-btn:hover {
+      background: rgba(192, 168, 122, 0.18);
+      border-color: rgba(192, 168, 122, 0.3);
+    }
+
+    .save-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Tools toggle */
+    .tools-toggle {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.6rem;
+      color: #5a5650;
+      cursor: pointer;
+      margin-top: 0.1rem;
+      margin-bottom: 0.45rem;
+      transition: color 0.15s ease;
+      user-select: none;
+      display: inline-block;
+    }
+
+    .tools-toggle:hover { color: #8a857e; }
+
+    .tools-area {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.25s ease;
+    }
+
+    .tools-area.open {
+      max-height: 80px;
+    }
+
+    .search-input {
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.78rem;
+      color: #e8e4df;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 0.4rem 0.65rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+      margin-bottom: 0.45rem;
+    }
+
+    .search-input::placeholder { color: #5a5650; }
+    .search-input:focus { border-color: rgba(255, 255, 255, 0.14); }
+
+    /* Filter row */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-bottom: 0.55rem;
+      min-height: 0;
+    }
+
+    .filter-row:empty { margin-bottom: 0; }
+
+    .filter-tag {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.55rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 0.15rem 0.45rem;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #7a756e;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-tag:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #a09a92;
+    }
+
+    .filter-tag.active {
+      background: rgba(255, 255, 255, 0.09);
+      color: #c0bbb4;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Count label */
+    .count-label {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.6rem;
+      color: #4a4640;
+      margin-bottom: 0.55rem;
+      letter-spacing: 0.03em;
+    }
+
+    /* Entry cards */
+    .entries-list { }
+
+    .entry-card {
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 6px;
+      margin-bottom: 0.3rem;
+      opacity: 0;
+      transform: translateY(5px);
+      animation: fadeIn 0.2s ease forwards;
+      overflow: hidden;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .entry-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.7rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      user-select: none;
+    }
+
+    .entry-header:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .entry-caret {
+      flex-shrink: 0;
+      width: 12px;
+      height: 12px;
+      color: #4a4640;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .entry-card.expanded .entry-caret {
+      transform: rotate(90deg);
+      color: #8a857e;
+    }
+
+    .entry-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #f2efea;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+    }
+
+    .tag-badge {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.55rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #7a756e;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tag-badge:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #a09a92;
+    }
+
+    .timestamp {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.58rem;
+      color: #5a5650;
+      flex-shrink: 0;
+    }
+
+    /* Expanded body */
+    .entry-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s ease;
+    }
+
+    .entry-card.expanded .entry-body {
+      max-height: 800px;
+    }
+
+    .entry-body-inner {
+      padding: 0 0.7rem 0.65rem 2rem;
+    }
+
+    .entry-full-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: #f2efea;
+      margin-bottom: 0.5rem;
+      line-height: 1.3;
+    }
+
+    .entry-lyrics {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.82rem;
+      color: #d0cbc5;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      margin-bottom: 0.55rem;
+    }
+
+    .entry-meta {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.6rem;
+      color: #5a5650;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Actions */
+    .entry-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.55rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-radius: 5px;
+      padding: 0.18rem 0.5rem;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s ease, background 0.15s ease;
+      line-height: 1.5;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .copy-btn {
+      background: none;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 0.55rem;
+      color: #5a5650;
+      cursor: pointer;
+      padding: 0.1rem 0.2rem;
+      transition: color 0.15s ease;
+    }
+
+    .copy-btn:hover { color: #8a857e; }
+
+    .journal-btn {
+      background: rgba(126, 184, 208, 0.1);
+      border: 1px solid rgba(126, 184, 208, 0.18);
+      color: #7eb8d0;
+    }
+
+    .journal-btn:hover:not(:disabled) {
+      background: rgba(126, 184, 208, 0.2);
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      font-size: 0.68rem;
+      color: #4a4640;
+      cursor: pointer;
+      padding: 0.1rem 0.2rem;
+      line-height: 1;
+      transition: color 0.15s ease;
+      margin-left: auto;
+    }
+
+    .delete-btn:hover { color: #8a857e; }
+
+    .card-feedback {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.55rem;
+      margin-left: 0.1rem;
+    }
+
+    .card-feedback.success { color: #6ec07a; }
+    .card-feedback.error { color: #d07e7e; }
+
+    /* Empty state */
+    .empty-state {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      font-size: 0.78rem;
+      color: #4a4640;
+      text-align: center;
+      padding: 2rem 0 1.5rem;
+      font-style: italic;
+    }
+
+    /* Divider */
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      margin: 0.65rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="header-label">Lyric Pad</div>
+
+    <div class="input-area">
+      <input
+        class="field-input"
+        id="titleInput"
+        type="text"
+        placeholder="Song / idea name..."
+        autocomplete="off"
+      />
+      <textarea
+        class="field-input lyrics-input"
+        id="lyricsInput"
+        rows="3"
+        placeholder="Write something..."
+      ></textarea>
+      <div class="bottom-row">
+        <input
+          class="tag-input"
+          id="tagInput"
+          type="text"
+          placeholder="tag"
+          autocomplete="off"
+        />
+        <button class="save-btn" id="saveBtn">Save</button>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="tools-toggle" id="toolsToggle">▸ Search</div>
+    <div class="tools-area" id="toolsArea">
+      <input
+        class="search-input"
+        id="searchInput"
+        type="text"
+        placeholder="Search lyrics..."
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="filter-row" id="filterRow"></div>
+    <div class="count-label" id="countLabel"></div>
+    <div class="entries-list" id="entriesList"></div>
+  </div>
+
+  <script>
+    const CORS_PROXY = 'https://cors-proxy.kyle-d7d.workers.dev';
+    const DB_JOURNAL = '3226a121-2986-816e-a777-da5ab00e6126';
+
+    const STORAGE_KEY = 'lyric_pad_data';
+
+    let entries = [];
+    let activeFilter = null;
+    let searchQuery = '';
+
+    // --- Storage ---
+    function loadEntries() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        entries = stored ? JSON.parse(stored) : [];
+        if (!Array.isArray(entries)) entries = [];
+      } catch (e) {
+        entries = [];
+      }
+    }
+
+    function saveEntries() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    // --- Helpers ---
+    function relativeTime(ts) {
+      const diff = Date.now() - ts;
+      const mins = Math.floor(diff / 60000);
+      const hours = Math.floor(diff / 3600000);
+      const days = Math.floor(diff / 86400000);
+      if (mins < 1) return 'just now';
+      if (mins < 60) return `${mins}m ago`;
+      if (hours < 24) return `${hours}h ago`;
+      if (days === 1) return 'yesterday';
+      if (days < 7) return `${days}d ago`;
+      if (days < 30) return `${Math.floor(days / 7)}w ago`;
+      return `${Math.floor(days / 30)}mo ago`;
+    }
+
+    function getAllTags() {
+      const tags = new Set();
+      entries.forEach(e => { if (e.tag) tags.add(e.tag); });
+      return Array.from(tags).sort();
+    }
+
+    function getFiltered() {
+      return entries.filter(e => {
+        const matchTag = !activeFilter || e.tag === activeFilter;
+        const q = searchQuery;
+        const matchSearch = !q ||
+          e.title.toLowerCase().includes(q) ||
+          e.lyrics.toLowerCase().includes(q) ||
+          (e.tag && e.tag.includes(q));
+        return matchTag && matchSearch;
+      });
+    }
+
+    // --- Save entry ---
+    function addEntry() {
+      const title = document.getElementById('titleInput').value.trim();
+      const lyrics = document.getElementById('lyricsInput').value.trim();
+      const rawTag = document.getElementById('tagInput').value.trim().toLowerCase().replace(/\s+/g, '-');
+
+      if (!title && !lyrics) return;
+
+      const entry = {
+        id: generateId(),
+        title: title || 'Untitled',
+        lyrics,
+        tag: rawTag || null,
+        createdAt: Date.now()
+      };
+
+      entries.unshift(entry);
+      saveEntries();
+
+      document.getElementById('titleInput').value = '';
+      document.getElementById('lyricsInput').value = '';
+      document.getElementById('tagInput').value = '';
+      document.getElementById('titleInput').focus();
+
+      render();
+    }
+
+    function deleteEntry(id) {
+      entries = entries.filter(e => e.id !== id);
+      saveEntries();
+      render();
+    }
+
+    // --- Copy ---
+    async function copyText(text, btn) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = orig; }, 1500);
+    }
+
+    // --- Notion ---
+    async function sendToJournal(entry, btn, feedback) {
+      btn.disabled = true;
+      feedback.textContent = '';
+      feedback.className = 'card-feedback';
+
+      const title = entry.title;
+      const content = entry.lyrics || '';
+
+      const properties = {
+        Area: { type: 'multi_select', values: ['Studio'] },
+        Type: { type: 'select', value: 'Lyrics' }
+      };
+
+      if (entry.tag) {
+        properties.Tags = { type: 'multi_select', values: [entry.tag] };
+      }
+
+      const body = {
+        database: DB_JOURNAL,
+        title,
+        content,
+        properties
+      };
+
+      try {
+        const res = await fetch(`${CORS_PROXY}/?mode=notion`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        feedback.className = 'card-feedback success';
+        feedback.innerHTML = `<a href="${data.url}" target="_blank" rel="noopener" style="color:#7eb8d0;text-decoration:none;font-size:0.6rem;">Open in Notion →</a>`;
+
+        setTimeout(() => {
+          feedback.textContent = '';
+          feedback.className = 'card-feedback';
+        }, 8000);
+
+      } catch (err) {
+        feedback.className = 'card-feedback error';
+        feedback.textContent = 'Error';
+        setTimeout(() => {
+          feedback.textContent = '';
+          feedback.className = 'card-feedback';
+        }, 2500);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // --- Render ---
+    function renderFilters() {
+      const filterRow = document.getElementById('filterRow');
+      const tags = getAllTags();
+      filterRow.innerHTML = '';
+
+      tags.forEach(tag => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-tag' + (activeFilter === tag ? ' active' : '');
+        btn.textContent = tag;
+        btn.addEventListener('click', () => {
+          activeFilter = activeFilter === tag ? null : tag;
+          render();
+        });
+        filterRow.appendChild(btn);
+      });
+    }
+
+    function renderEntries() {
+      const list = document.getElementById('entriesList');
+      const countLabel = document.getElementById('countLabel');
+      const filtered = getFiltered();
+
+      list.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = entries.length === 0
+          ? 'Nothing saved yet — write something.'
+          : 'No matches found.';
+        list.appendChild(empty);
+        countLabel.textContent = '';
+        return;
+      }
+
+      const total = filtered.length;
+      countLabel.textContent = `${total} entr${total !== 1 ? 'ies' : 'y'}${activeFilter ? ' · #' + activeFilter : ''}`;
+
+      const caretSVG = '<svg class="entry-caret" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="4.5 3 7.5 6 4.5 9"/></svg>';
+
+      filtered.forEach((entry, index) => {
+        const card = document.createElement('div');
+        card.className = 'entry-card';
+        card.style.animationDelay = `${index * 25}ms`;
+
+        // --- Header ---
+        const header = document.createElement('div');
+        header.className = 'entry-header';
+        header.innerHTML = caretSVG;
+
+        const titleEl = document.createElement('span');
+        titleEl.className = 'entry-title';
+        titleEl.textContent = entry.title;
+        header.appendChild(titleEl);
+
+        if (entry.tag) {
+          const badge = document.createElement('span');
+          badge.className = 'tag-badge';
+          badge.textContent = entry.tag;
+          badge.addEventListener('click', e => {
+            e.stopPropagation();
+            activeFilter = activeFilter === entry.tag ? null : entry.tag;
+            render();
+          });
+          header.appendChild(badge);
+        }
+
+        const ts = document.createElement('span');
+        ts.className = 'timestamp';
+        ts.textContent = relativeTime(entry.createdAt);
+        header.appendChild(ts);
+
+        header.addEventListener('click', () => card.classList.toggle('expanded'));
+
+        // --- Body ---
+        const body = document.createElement('div');
+        body.className = 'entry-body';
+
+        const inner = document.createElement('div');
+        inner.className = 'entry-body-inner';
+
+        const fullTitle = document.createElement('div');
+        fullTitle.className = 'entry-full-title';
+        fullTitle.textContent = entry.title;
+        inner.appendChild(fullTitle);
+
+        if (entry.lyrics) {
+          const lyricsEl = document.createElement('div');
+          lyricsEl.className = 'entry-lyrics';
+          lyricsEl.textContent = entry.lyrics;
+          inner.appendChild(lyricsEl);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'entry-meta';
+        const d = new Date(entry.createdAt);
+        meta.textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
+          (entry.tag ? ` · #${entry.tag}` : '');
+        inner.appendChild(meta);
+
+        // Actions
+        const actions = document.createElement('div');
+        actions.className = 'entry-actions';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = 'Copy';
+        const copyContent = [entry.title, '', entry.lyrics].filter(Boolean).join('\n');
+        copyBtn.addEventListener('click', () => copyText(copyContent, copyBtn));
+
+        const journalBtn = document.createElement('button');
+        journalBtn.className = 'action-btn journal-btn';
+        journalBtn.textContent = 'Send to Journal';
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'delete-btn';
+        delBtn.innerHTML = '&#x2715;';
+        delBtn.title = 'Delete';
+        delBtn.addEventListener('click', () => deleteEntry(entry.id));
+
+        const feedback = document.createElement('span');
+        feedback.className = 'card-feedback';
+
+        journalBtn.addEventListener('click', () => sendToJournal(entry, journalBtn, feedback));
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(journalBtn);
+        actions.appendChild(delBtn);
+        actions.appendChild(feedback);
+
+        inner.appendChild(actions);
+        body.appendChild(inner);
+        card.appendChild(header);
+        card.appendChild(body);
+        list.appendChild(card);
+      });
+    }
+
+    function render() {
+      renderFilters();
+      renderEntries();
+    }
+
+    // --- Event listeners ---
+    document.getElementById('saveBtn').addEventListener('click', addEntry);
+
+    document.getElementById('titleInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('lyricsInput').focus();
+      }
+    });
+
+    document.getElementById('lyricsInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.metaKey) {
+        e.preventDefault();
+        addEntry();
+      }
+    });
+
+    document.getElementById('tagInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addEntry();
+      }
+    });
+
+    document.getElementById('toolsToggle').addEventListener('click', () => {
+      const area = document.getElementById('toolsArea');
+      const toggle = document.getElementById('toolsToggle');
+      area.classList.toggle('open');
+      toggle.textContent = area.classList.contains('open') ? '▾ Search' : '▸ Search';
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      render();
+    });
+
+    // Refresh timestamps every minute
+    setInterval(render, 60000);
+
+    // --- Init ---
+    loadEntries();
+    render();
+  </script>
+</body>
+</html>
